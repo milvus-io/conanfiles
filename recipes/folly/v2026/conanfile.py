@@ -83,7 +83,10 @@ class FollyConan(ConanFile):
         if not is_msvc(self):
             self.requires("libdwarf/0.9.1")
         if self.options.with_libsodium:
-            self.requires("libsodium/1.0.19")
+            # Use the @milvus/dev channel: the plain 1.0.19 on default-conan-local2
+            # predates the armcrypto pragma fix (conanfiles#276) and fails on
+            # clang-17 (arm64) with "vget_high_p64 requires target feature 'crypto'".
+            self.requires("libsodium/1.0.19@milvus/dev")
         self.requires("xz_utils/[>=5.4.5 <6]")
         if self.settings.os in ["Linux", "FreeBSD"]:
             self.requires("libiberty/9.1.0")
