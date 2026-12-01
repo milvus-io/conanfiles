@@ -78,7 +78,7 @@ class LibrdkafkaConan(ConanFile):
         if self.options.ssl:
             self.requires("openssl/[>=1.1 <4]")
         if self._depends_on_cyrus_sasl:
-            self.requires("cyrus-sasl/2.1.27")
+            self.requires("cyrus-sasl/2.1.27@milvus/dev")
         if self.options.get_safe("curl", False):
             self.requires("libcurl/8.0.1")
 
