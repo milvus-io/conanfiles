@@ -5,3 +5,22 @@ sources:
   "2.1.27":
     url: "https://github.com/cyrusimap/cyrus-sasl/releases/download/cyrus-sasl-2.1.27/cyrus-sasl-2.1.27.tar.gz"
     sha256: "26866b1549b00ffd020f188a43c258017fa1c382b3ddadd8201536f72efb05d5"
+patches:
+  "2.1.27":
+    - patch_file: "patches/2.1.27-0001-lib-md5-openssl-cleanses.patch"
+      patch_description: "backport upstream (08cab339 + 4798f8ca): replace K&R MD5_memcpy/MD5_memset with standard memcpy / OPENSSL_cleanse in lib/md5.c"
+      patch_type: "backport"
+      patch_source: "https://github.com/cyrusimap/cyrus-sasl/commit/08cab339;https://github.com/cyrusimap/cyrus-sasl/commit/4798f8ca"
+    - patch_file: "patches/2.1.27-0002-saslauthd-md5-openssl-cleanses.patch"
+      patch_description: "backport upstream (08cab339 + 4798f8ca): replace K&R MD5_memcpy/MD5_memset with standard memcpy / OPENSSL_cleanse in saslauthd/md5.c (clang-22+ promotes -Wincompatible-pointer-types to an error)"
+      patch_type: "backport"
+      patch_source: "https://github.com/cyrusimap/cyrus-sasl/commit/08cab339;https://github.com/cyrusimap/cyrus-sasl/commit/4798f8ca"
+  "2.1.28":
+    - patch_file: "patches/2.1.27-0001-lib-md5-openssl-cleanses.patch"
+      patch_description: "backport upstream (08cab339 + 4798f8ca): replace K&R MD5_memcpy/MD5_memset with standard memcpy / OPENSSL_cleanse in lib/md5.c"
+      patch_type: "backport"
+      patch_source: "https://github.com/cyrusimap/cyrus-sasl/commit/08cab339;https://github.com/cyrusimap/cyrus-sasl/commit/4798f8ca"
+    - patch_file: "patches/2.1.27-0002-saslauthd-md5-openssl-cleanses.patch"
+      patch_description: "backport upstream (08cab339 + 4798f8ca): replace K&R MD5_memcpy/MD5_memset with standard memcpy / OPENSSL_cleanse in saslauthd/md5.c (clang-22+ promotes -Wincompatible-pointer-types to an error)"
+      patch_type: "backport"
+      patch_source: "https://github.com/cyrusimap/cyrus-sasl/commit/08cab339;https://github.com/cyrusimap/cyrus-sasl/commit/4798f8ca"
