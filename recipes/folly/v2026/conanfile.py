@@ -68,7 +68,7 @@ class FollyConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
-        self.requires("boost/1.83.0", transitive_headers=True, transitive_libs=True)
+        self.requires("boost/1.83.0@milvus/dev", transitive_headers=True, transitive_libs=True)
         self.requires("bzip2/1.0.8")
         self.requires("double-conversion/3.3.0", transitive_headers=True, transitive_libs=True)
         self.requires("fast_float/8.0.0@milvus/dev", transitive_headers=True)
@@ -100,7 +100,7 @@ class FollyConan(ConanFile):
             # fmt 10's consteval compile-time format strings (FMT_COMPILE_STRING)
             # fail under newer clang (clang-23: "call to consteval function ... is
             # not a constant expression" in folly/fibers/detail/AtomicBatchDispatcher).
-            self.requires("fmt/11.2.0", transitive_headers=True, transitive_libs=True)
+            self.requires("fmt/11.2.0@milvus/dev", transitive_headers=True, transitive_libs=True)
 
     def build_requirements(self):
         # INFO: Required due ZIP_LISTS CMake feature in conan_deps.cmake
