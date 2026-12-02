@@ -392,7 +392,7 @@ class AwsSdkCppConan(ConanFile):
                 self.requires("aws-c-io/0.10.20")
                 self.requires("aws-crt-cpp/0.17.23", transitive_headers=True)
         if self.settings.os != "Windows":
-            self.requires("openssl/3.3.2")
+            self.requires("openssl/3.3.2@milvus/dev")
             self.requires("libcurl/8.10.1")
         if self.settings.os in ["Linux", "FreeBSD"]:
             if self.options.get_safe("text-to-speech"):
