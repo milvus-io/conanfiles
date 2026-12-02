@@ -37,7 +37,7 @@ class LibavrocppConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
-        self.requires("boost/[>=1.81.0 <=1.89.0]", transitive_headers=True)
+        self.requires("boost/[>=1.81.0 <=1.89.0]@milvus/dev", transitive_headers=True)
         self.requires("snappy/[>=1.1.9 <2]")
         self.requires("fmt/[>=11 <13]", transitive_headers=True)
         self.requires("zlib/[>=1.3.1 <2]")
