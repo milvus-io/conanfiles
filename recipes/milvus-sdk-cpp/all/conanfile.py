@@ -37,7 +37,7 @@ class MilvusSdkCppConan(ConanFile):
         check_min_cppstd(self, 14)
 
     def requirements(self):
-        self.requires("grpc/1.65.0#38c2f71c0dcad882681a571439b2a21a")
+        self.requires("grpc/1.65.0#489322721948b1d57e282ecef75e65ba")
         self.requires("protobuf/5.27.0#99c5d5f87d1eea580a2234238020821b")
         self.requires("abseil/20250127.0#481edcc75deb0efb16500f511f0f0a1c")
 
