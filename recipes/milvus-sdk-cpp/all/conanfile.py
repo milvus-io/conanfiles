@@ -38,7 +38,7 @@ class MilvusSdkCppConan(ConanFile):
 
     def requirements(self):
         self.requires("grpc/1.65.0#489322721948b1d57e282ecef75e65ba")
-        self.requires("protobuf/5.27.0#99c5d5f87d1eea580a2234238020821b")
+        self.requires("protobuf/5.27.0@milvus/dev#42f031a96d21c230a6e05bcac4bdd633")
         self.requires("abseil/20250127.0#481edcc75deb0efb16500f511f0f0a1c")
 
         # These releases still call find_package(nlohmann_json) during
