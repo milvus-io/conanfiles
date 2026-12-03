@@ -1,4 +1,7 @@
 sources:
+  "3.0.6":
+    url: "https://github.com/milvus-io/milvus-sdk-cpp/archive/refs/tags/v3.0.6.tar.gz"
+    sha256: "b76fae5de474ffa3b44bdfb800054f70364c03e65b64fb79bde3563d9aed135a"
   "3.0.5":
     url: "https://github.com/milvus-io/milvus-sdk-cpp/archive/refs/tags/v3.0.5.tar.gz"
     sha256: "8b1fcd26cfe32ed43052636109600c18451828e9bcd23dd06ca52c264a05f417"
