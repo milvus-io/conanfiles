@@ -267,7 +267,7 @@ Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fi
 | automake/1.16.5 | `automake/1.16.5#186273e797f4da81ba72e03555e0ca15` |
 | aws-sdk-cpp/1.11.842 | `aws-sdk-cpp/1.11.842@milvus/dev#1cae1f8e6ea5904a8f6fdb39a1d2b958` |
 | azure-sdk-for-cpp/1.16.4 | `azure-sdk-for-cpp/1.16.4@milvus/dev#f59f3561b92b3ca583202d6d93faa932` |
-| benchmark/1.7.0 | `benchmark/1.7.0#91c246a70f4a452b7f1fce9842b966d8` |
+| benchmark/1.9.5 | `benchmark/1.9.5@milvus/dev#91c246a70f4a452b7f1fce9842b966d8` |
 | bison/3.8.2 | `bison/3.8.2@milvus/dev#5af181c2d18ebb980336f54fbae02763` |
 | boost/1.83.0 | `boost/1.83.0@milvus/dev#b28dcffaf033d2578693838cde973f64` |
 | bzip2/1.0.8 | `bzip2/1.0.8#0c0731453f65a5aa30154e3404392471` |
