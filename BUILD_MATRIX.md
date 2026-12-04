@@ -266,8 +266,9 @@ Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fi
 | autoconf/2.71 | `autoconf/2.71#58f58e47e7bba50239f3108951bee5f6` |
 | automake/1.16.5 | `automake/1.16.5#186273e797f4da81ba72e03555e0ca15` |
 | aws-sdk-cpp/1.11.842 | `aws-sdk-cpp/1.11.842@milvus/dev#1cae1f8e6ea5904a8f6fdb39a1d2b958` |
+| aws-sdk-cpp/1.11.921 | `aws-sdk-cpp/1.11.921@milvus/dev#1cae1f8e6ea5904a8f6fdb39a1d2b958` |
 | azure-sdk-for-cpp/1.16.4 | `azure-sdk-for-cpp/1.16.4@milvus/dev#f59f3561b92b3ca583202d6d93faa932` |
-| benchmark/1.7.0 | `benchmark/1.7.0#91c246a70f4a452b7f1fce9842b966d8` |
+| benchmark/1.9.5 | `benchmark/1.9.5@milvus/dev#91c246a70f4a452b7f1fce9842b966d8` |
 | bison/3.8.2 | `bison/3.8.2@milvus/dev#5af181c2d18ebb980336f54fbae02763` |
 | boost/1.83.0 | `boost/1.83.0@milvus/dev#b28dcffaf033d2578693838cde973f64` |
 | bzip2/1.0.8 | `bzip2/1.0.8#0c0731453f65a5aa30154e3404392471` |
@@ -279,6 +280,7 @@ Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fi
 | double-conversion/3.3.0 | `double-conversion/3.3.0#640e35791a4bac95b0545e2f54b7aceb` |
 | flex/2.6.4 | `flex/2.6.4@milvus/dev#b27b9ed22c7113c8ce934f9b81a20f1f` |
 | fmt/11.2.0 | `fmt/11.2.0@milvus/dev#9e6db8ce0c09fbec6b24e461cf520c53` |
+| fmt/12.1.0 | `fmt/12.1.0#548beb18c876b588b0a70c22e70dc8ad` |
 | folly/2026.04.20.00 | `folly/2026.04.20.00@milvus/dev#7af84eb7ee82c6db7a4d659999b8f586` |
 | geos/3.12.0 | `geos/3.12.0@milvus/dev#1f9129929d28ed7f323e5db0d160b7e3` |
 | gflags/2.2.2 | `gflags/2.2.2#7671803f1dc19354cc90bd32874dcfda` |
@@ -287,6 +289,7 @@ Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fi
 | googleapis/cci.20221108 | `googleapis/cci.20221108#4553d68a2429cc0fff7d2bab4e5b3ea9` |
 | grpc/1.67.1 | `grpc/1.67.1@milvus/dev#efeaa484b59bffaa579004d5e82ec4fd` |
 | gtest/1.13.0 | `gtest/1.13.0#2cf98fac7337eb73fc4ee839dbcd4468` |
+| gtest/1.15.0 | N/A (ConanCenter source; not published to default-conan-local2) |
 | hdf5/1.14.5 | `N/A (ConanCenter source)` |
 | icu/74.2 | `N/A (ConanCenter source)` |
 | libavrocpp/1.12.1.1 | `libavrocpp/1.12.1.1@milvus/dev#ce1f01c75fd37e4d265227499d2b2677` |
@@ -300,6 +303,7 @@ Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fi
 | libunwind/1.8.1 | `libunwind/1.8.1#748a981ace010b80163a08867b732e71` |
 | liburing/2.8 | `N/A (ConanCenter source)` |
 | lz4/1.10.0 | `lz4/1.10.0#f4836e8d9bc5064ae6577f9c44b34e14` |
+| lz4/1.9.4 | `lz4/1.9.4#7f0b5851453198536c14354ee30ca9ae` |
 | m4/1.4.19 | `m4/1.4.19@milvus/dev#f6e6dfe36c04a324baea703fd567d361` |
 | marisa/0.2.6 | `marisa/0.2.6#a1352b20c0c6c48fee4968584ffef631` |
 | meson/1.2.2 | `meson/1.2.2#30894a4d81d4c7fbf0f0e6cc8acee4b0` |
