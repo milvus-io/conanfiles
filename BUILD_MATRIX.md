@@ -257,70 +257,70 @@ Compiler-toolchain validation matrix for the Milvus C++ dependencies (conanfiles
 
 ## Pin revisions for Milvus conan consumers
 
-Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fixes (`#280`–`#294`). Use these exact refs when pinning in Milvus-project `conanfile.py` files, e.g. `self.requires("pkg/version@milvus/dev#<revision>")`. The revision is recipe-content-based (user/channel is not part of it), so it matches what `build-and-push` published to `default-conan-local2` for the same recipe content. Packages without a conanfiles recipe are resolved from ConanCenter.
+Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fixes (`#280`–`#294`), as published to `default-conan-local2`. Use these exact refs when pinning in Milvus-project `conanfile.py` files, e.g. `self.requires("pkg/version@milvus/dev#<revision>)"` or `self.requires("pkg/version#<revision>)"` for packages without a channel. Note the user/channel is NOT part of the revision (it is recipe-content based), and the channel varies per package: custom/fixed recipes are published as `@milvus/dev` (via `build-and-push`), while base packages are often published **without a channel** (via `build-milvus-deps.sh --upload`); this table shows the channel that actually exists on `default-conan-local2` (verified by remote lookup). Packages without a conanfiles recipe are resolved from ConanCenter.
 
 | Recipe / version | Pin revision |
 |-|-|
-| abseil/20250127.0 | `abseil/20250127.0@milvus/dev#481edcc75deb0efb16500f511f0f0a1c` |
+| abseil/20250127.0 | `abseil/20250127.0#481edcc75deb0efb16500f511f0f0a1c` |
 | arrow/17.0.0 | `arrow/17.0.0@milvus/dev#8645bdc4b39060ce9508b4ab80eb4e1d` |
-| autoconf/2.71 | `autoconf/2.71@milvus/dev#58f58e47e7bba50239f3108951bee5f6` |
-| automake/1.16.5 | `automake/1.16.5@milvus/dev#186273e797f4da81ba72e03555e0ca15` |
+| autoconf/2.71 | `autoconf/2.71#58f58e47e7bba50239f3108951bee5f6` |
+| automake/1.16.5 | `automake/1.16.5#186273e797f4da81ba72e03555e0ca15` |
 | aws-sdk-cpp/1.11.842 | `aws-sdk-cpp/1.11.842@milvus/dev#1cae1f8e6ea5904a8f6fdb39a1d2b958` |
 | azure-sdk-for-cpp/1.16.4 | `azure-sdk-for-cpp/1.16.4@milvus/dev#f59f3561b92b3ca583202d6d93faa932` |
-| benchmark/1.7.0 | `benchmark/1.7.0@milvus/dev#91c246a70f4a452b7f1fce9842b966d8` |
+| benchmark/1.7.0 | `benchmark/1.7.0#91c246a70f4a452b7f1fce9842b966d8` |
 | bison/3.8.2 | `bison/3.8.2@milvus/dev#5af181c2d18ebb980336f54fbae02763` |
 | boost/1.83.0 | `boost/1.83.0@milvus/dev#b28dcffaf033d2578693838cde973f64` |
-| bzip2/1.0.8 | `bzip2/1.0.8@milvus/dev#0c0731453f65a5aa30154e3404392471` |
-| c-ares/1.19.1 | `c-ares/1.19.1@milvus/dev#e99c66762c85d0a7867545ad14dabfcc` |
+| bzip2/1.0.8 | `bzip2/1.0.8#0c0731453f65a5aa30154e3404392471` |
+| c-ares/1.19.1 | `c-ares/1.19.1#e99c66762c85d0a7867545ad14dabfcc` |
 | catch2/3.7.1 | `N/A (ConanCenter source)` |
-| cmake/3.31.11 | `cmake/3.31.11@milvus/dev#25ed0d4454d21e7dbb35ad2e3bab6af0` |
-| crc32c/1.1.2 | `crc32c/1.1.2@milvus/dev#e907741ef3bbd6b14d75133d23cf9ce2` |
+| cmake/3.31.11 | `cmake/3.31.11#25ed0d4454d21e7dbb35ad2e3bab6af0` |
+| crc32c/1.1.2 | `crc32c/1.1.2#e907741ef3bbd6b14d75133d23cf9ce2` |
 | cyrus-sasl/2.1.27 | `cyrus-sasl/2.1.27@milvus/dev#3ba932e155cd4bd63b7f5350bc80e6f7` |
-| double-conversion/3.3.0 | `double-conversion/3.3.0@milvus/dev#640e35791a4bac95b0545e2f54b7aceb` |
+| double-conversion/3.3.0 | `double-conversion/3.3.0#640e35791a4bac95b0545e2f54b7aceb` |
 | flex/2.6.4 | `flex/2.6.4@milvus/dev#b27b9ed22c7113c8ce934f9b81a20f1f` |
 | fmt/11.2.0 | `fmt/11.2.0@milvus/dev#9e6db8ce0c09fbec6b24e461cf520c53` |
 | folly/2026.04.20.00 | `folly/2026.04.20.00@milvus/dev#7af84eb7ee82c6db7a4d659999b8f586` |
 | geos/3.12.0 | `geos/3.12.0@milvus/dev#1f9129929d28ed7f323e5db0d160b7e3` |
-| gflags/2.2.2 | `gflags/2.2.2@milvus/dev#7671803f1dc19354cc90bd32874dcfda` |
-| glog/0.7.1 | `glog/0.7.1@milvus/dev#a306e61d7b8311db8cb148ad62c48030` |
+| gflags/2.2.2 | `gflags/2.2.2#7671803f1dc19354cc90bd32874dcfda` |
+| glog/0.7.1 | `glog/0.7.1#a306e61d7b8311db8cb148ad62c48030` |
 | google-cloud-cpp/2.28.0 | `google-cloud-cpp/2.28.0@milvus/dev#468918b43cec43624531a0340398cf43` |
-| googleapis/cci.20221108 | `googleapis/cci.20221108@milvus/dev#4553d68a2429cc0fff7d2bab4e5b3ea9` |
+| googleapis/cci.20221108 | `googleapis/cci.20221108#4553d68a2429cc0fff7d2bab4e5b3ea9` |
 | grpc/1.67.1 | `grpc/1.67.1@milvus/dev#efeaa484b59bffaa579004d5e82ec4fd` |
-| gtest/1.13.0 | `gtest/1.13.0@milvus/dev#2cf98fac7337eb73fc4ee839dbcd4468` |
+| gtest/1.13.0 | `gtest/1.13.0#2cf98fac7337eb73fc4ee839dbcd4468` |
 | hdf5/1.14.5 | `N/A (ConanCenter source)` |
 | icu/74.2 | `N/A (ConanCenter source)` |
 | libavrocpp/1.12.1.1 | `libavrocpp/1.12.1.1@milvus/dev#ce1f01c75fd37e4d265227499d2b2677` |
 | libbson/1.30.6 | `libbson/1.30.6@milvus/dev#09af4e47c4546ffddb249ae723690221` |
-| libdwarf/20191104 | `libdwarf/20191104@milvus/dev#c4f2af638f2050fc54491eab51dd5829` |
-| libevent/2.1.12 | `libevent/2.1.12@milvus/dev#95065aaefcd58d3956d6dfbfc5631d97` |
-| libiberty/9.1.0 | `libiberty/9.1.0@milvus/dev#7aeb922b4c3dcd3fe4936783fff4b2fc` |
+| libdwarf/20191104 | `libdwarf/20191104#c4f2af638f2050fc54491eab51dd5829` |
+| libevent/2.1.12 | `libevent/2.1.12#95065aaefcd58d3956d6dfbfc5631d97` |
+| libiberty/9.1.0 | `libiberty/9.1.0#7aeb922b4c3dcd3fe4936783fff4b2fc` |
 | librdkafka/2.6.1 | `librdkafka/2.6.1@milvus/dev#6c379d3b319098735c5860c7b85470e5` |
 | libsodium/1.0.19 | `libsodium/1.0.19@milvus/dev#162fb54a6fe40b309e6f0028a40ad197` |
-| libtool/2.4.7 | `libtool/2.4.7@milvus/dev#0a6e6e367fa903c02ae9a09b5f94b062` |
-| libunwind/1.8.1 | `libunwind/1.8.1@milvus/dev#748a981ace010b80163a08867b732e71` |
+| libtool/2.4.7 | `libtool/2.4.7#0a6e6e367fa903c02ae9a09b5f94b062` |
+| libunwind/1.8.1 | `libunwind/1.8.1#748a981ace010b80163a08867b732e71` |
 | liburing/2.8 | `N/A (ConanCenter source)` |
-| lz4/1.10.0 | `lz4/1.10.0@milvus/dev#f4836e8d9bc5064ae6577f9c44b34e14` |
+| lz4/1.10.0 | `lz4/1.10.0#f4836e8d9bc5064ae6577f9c44b34e14` |
 | m4/1.4.19 | `m4/1.4.19@milvus/dev#f6e6dfe36c04a324baea703fd567d361` |
-| marisa/0.2.6 | `marisa/0.2.6@milvus/dev#a1352b20c0c6c48fee4968584ffef631` |
-| meson/1.2.2 | `meson/1.2.2@milvus/dev#30894a4d81d4c7fbf0f0e6cc8acee4b0` |
+| marisa/0.2.6 | `marisa/0.2.6#a1352b20c0c6c48fee4968584ffef631` |
+| meson/1.2.2 | `meson/1.2.2#30894a4d81d4c7fbf0f0e6cc8acee4b0` |
 | metis/5.2.1 | `N/A (ConanCenter source)` |
-| ninja/1.11.1 | `ninja/1.11.1@milvus/dev#20745d0eb822222928b175aab2b549a6` |
-| nlohmann_json/3.11.3 | `nlohmann_json/3.11.3@milvus/dev#ffb9e9236619f1c883e36662f944345d` |
-| onetbb/2021.9.0 | `onetbb/2021.9.0@milvus/dev#f9d7a3aa294ac4a594a93f9b4c7f272d` |
-| openblas/0.3.30 | `openblas/0.3.30@milvus/dev#cfe42bf7b237a41a7bd3b71c557956af` |
+| ninja/1.11.1 | `ninja/1.11.1#20745d0eb822222928b175aab2b549a6` |
+| nlohmann_json/3.11.3 | `nlohmann_json/3.11.3#ffb9e9236619f1c883e36662f944345d` |
+| onetbb/2021.9.0 | `onetbb/2021.9.0#f9d7a3aa294ac4a594a93f9b4c7f272d` |
+| openblas/0.3.30 | N/A (ConanCenter source; conanfiles recipe only has 0.3.27) |
 | opentelemetry-cpp/1.23.0 | `opentelemetry-cpp/1.23.0@milvus/dev#4499df7314afb2f93738176858a249b7` |
-| opentelemetry-proto/1.7.0 | `opentelemetry-proto/1.7.0@milvus/dev#924cd03138796bacd9407e3b6463c27d` |
+| opentelemetry-proto/1.7.0 | `opentelemetry-proto/1.7.0#924cd03138796bacd9407e3b6463c27d` |
 | protobuf/5.27.0 | `protobuf/5.27.0@milvus/dev#42f031a96d21c230a6e05bcac4bdd633` |
-| rapidjson/cci.20230929 | `rapidjson/cci.20230929@milvus/dev#0a3982e5f4fa453a9b9cd0dd5b1dcb3a` |
+| rapidjson/cci.20230929 | `rapidjson/cci.20230929#0a3982e5f4fa453a9b9cd0dd5b1dcb3a` |
 | re2/20230301-milvus-regex1 | `re2/20230301-milvus-regex1@milvus/dev#836c4df4da0690eb2122225b136b04b2` |
-| roaring/3.0.0 | `roaring/3.0.0@milvus/dev#25a703f80eda0764a31ef939229e202d` |
+| roaring/3.0.0 | `roaring/3.0.0#25a703f80eda0764a31ef939229e202d` |
 | rocksdb/6.29.5 | `rocksdb/6.29.5@milvus/dev#c0f76d7bafd329c33af244b7df40ecb9` |
-| s2n/1.6.0 | `s2n/1.6.0@milvus/dev#65fb6b8eb85c3ce250b93d3536ec03c6` |
-| snappy/1.2.1 | `snappy/1.2.1@milvus/dev#b940695c64ccbff63c1aabd4b1eee3f3` |
+| s2n/1.6.0 | `s2n/1.6.0#65fb6b8eb85c3ce250b93d3536ec03c6` |
+| snappy/1.2.1 | `snappy/1.2.1#b940695c64ccbff63c1aabd4b1eee3f3` |
 | thrift/0.17.0 | `thrift/0.17.0@milvus/dev#100084a100ac32ea9d1a8800cda1d913` |
-| xsimd/9.0.1 | `xsimd/9.0.1@milvus/dev#51df19a2d512f70597105ee2a2d21916` |
-| xxhash/0.8.3 | `xxhash/0.8.3@milvus/dev#caa6d0af1b951c247922e38fbcebdbe6` |
-| xz_utils/5.4.5 | `xz_utils/5.4.5@milvus/dev#fc4e36861e0a47ecd4a40a00e6d29ac8` |
+| xsimd/9.0.1 | `xsimd/9.0.1#51df19a2d512f70597105ee2a2d21916` |
+| xxhash/0.8.3 | `xxhash/0.8.3#caa6d0af1b951c247922e38fbcebdbe6` |
+| xz_utils/5.4.5 | `xz_utils/5.4.5#fc4e36861e0a47ecd4a40a00e6d29ac8` |
 | yaml-cpp/0.7.0 | `yaml-cpp/0.7.0@milvus/dev#19954250291a97161a696565d8c4a34d` |
-| zlib/1.3.1 | `zlib/1.3.1@milvus/dev#8045430172a5f8d56ba001b14561b4ea` |
-| zstd/1.5.5 | `zstd/1.5.5@milvus/dev#70dc5eb8ea16708fc946fbac884c507e` |
+| zlib/1.3.1 | `zlib/1.3.1#8045430172a5f8d56ba001b14561b4ea` |
+| zstd/1.5.5 | `zstd/1.5.5#70dc5eb8ea16708fc946fbac884c507e` |
