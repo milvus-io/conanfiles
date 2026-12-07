@@ -312,7 +312,7 @@ Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fi
 | nlohmann_json/3.11.3 | `nlohmann_json/3.11.3#ffb9e9236619f1c883e36662f944345d` |
 | onetbb/2021.9.0 | `onetbb/2021.9.0#f9d7a3aa294ac4a594a93f9b4c7f272d` |
 | openblas/0.3.30 | N/A (ConanCenter source; conanfiles recipe only has 0.3.27) |
-| opentelemetry-cpp/1.23.0 | `opentelemetry-cpp/1.23.0@milvus/dev#4499df7314afb2f93738176858a249b7` |
+| opentelemetry-cpp/1.23.0 | `opentelemetry-cpp/1.23.0@milvus/dev#130f7c74648bcd0cf6a3a141387e5539` |
 | opentelemetry-proto/1.7.0 | `opentelemetry-proto/1.7.0#924cd03138796bacd9407e3b6463c27d` |
 | protobuf/5.27.0 | `protobuf/5.27.0@milvus/dev#42f031a96d21c230a6e05bcac4bdd633` |
 | rapidjson/cci.20230929 | `rapidjson/cci.20230929#0a3982e5f4fa453a9b9cd0dd5b1dcb3a` |
