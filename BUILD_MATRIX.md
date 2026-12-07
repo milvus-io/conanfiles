@@ -4,7 +4,7 @@ Compiler-toolchain validation matrix for the Milvus C++ dependencies (conanfiles
 
 ## Table 1: Ubuntu environment validation matrix
 
-| Package / Version | ubuntu-22.04/gcc-11(apt) | ubuntu-22.04/gcc-12(apt) | ubuntu-22.04/gcc-13(PPA) | ubuntu-22.04/gcc-14(PPA) | ubuntu-22.04/gcc-15(PPA) | ubuntu-24.04/gcc-15(PPA) | ubuntu-24.04/gcc-16(brew) |
+| Package / Version | ubuntu-22.04/gcc-11.4.0(apt) | ubuntu-22.04/gcc-12.5.0(brew) | ubuntu-22.04/gcc-13.4.0(brew) | ubuntu-22.04/gcc-14.3.0(PPA) | ubuntu-22.04/gcc-15.2.0(PPA) | ubuntu-24.04/gcc-15.2.0(PPA) | ubuntu-24.04/gcc-16.2.0(brew) |
 |---|---|---|---|---|---|---|---|
 | zlib/1.3.1 | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45004356792) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/44771572825) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/44858988715) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45343199739) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45421628750) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45597859020) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/44468391669) |
 | bzip2/1.0.8 | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45003743746) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/44774404811) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/44859894093) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45343204935) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45421637571) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45597865158) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/44468487551) |
@@ -83,7 +83,7 @@ Compiler-toolchain validation matrix for the Milvus C++ dependencies (conanfiles
 
 ## Table 2: macOS environment validation matrix
 
-| Package / Version | macos-15/clang-17(brew) | macos-26/clang-19(brew) | macos-26/clang-21(brew) | macos-26/clang-22(brew) | macos-26/clang-23(brew) |
+| Package / Version | macos-15/clang-17.0.6(brew) | macos-26/clang-19.1.7(brew) | macos-26/clang-21.1.8_1(brew) | macos-26/clang-22.1.8(brew) | macos-26/clang-23.1.5_1(brew) |
 |---|---|---|---|---|---|
 | zlib/1.3.1 | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45399476333) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/46225672380) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45399494130) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45399507987) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45360027218) |
 | bzip2/1.0.8 | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45405068083) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/46225675091) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45405074505) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45405082136) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45405093608) |
@@ -162,7 +162,7 @@ Compiler-toolchain validation matrix for the Milvus C++ dependencies (conanfiles
 
 ## Table 3: ubuntu-24.04-arm environment validation matrix
 
-| Package / Version | ubuntu-24.04-arm/gcc-11(apt) | ubuntu-24.04-arm/gcc-12(apt) | ubuntu-24.04-arm/gcc-13(apt) | ubuntu-24.04-arm/gcc-14(apt) | ubuntu-24.04-arm/gcc-15(PPA) | ubuntu-24.04-arm/gcc-16(PPA) |
+| Package / Version | ubuntu-24.04-arm/gcc-11.5.0(apt) | ubuntu-24.04-arm/gcc-12.4.0(apt) | ubuntu-24.04-arm/gcc-13.3.0(apt) | ubuntu-24.04-arm/gcc-14.2.0(apt) | ubuntu-24.04-arm/gcc-15.2.0(PPA) | ubuntu-24.04-arm/gcc-16-20260315(PPA) |
 |---|---|---|---|---|---|---|
 | zlib/1.3.1 | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45004362193) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45755051012) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/44925113676) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45755325361) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45755919786) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45756195557) |
 | bzip2/1.0.8 | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45003749124) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45755054904) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/44924822852) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45755328961) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45755923642) | [passed](https://github.com/milvus-io/conanfiles/actions/runs/45756198499) |
