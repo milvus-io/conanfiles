@@ -1,0 +1,144 @@
+diff --git a/cpp/src/parquet/arrow/reader.cc b/cpp/src/parquet/arrow/reader.cc
+index 285e2a5..c54c106 100644
+--- a/cpp/src/parquet/arrow/reader.cc
++++ b/cpp/src/parquet/arrow/reader.cc
+@@ -25,6 +25,7 @@
+ #include <vector>
+ 
+ #include "arrow/array.h"
++#include "arrow/array/concatenate.h"
+ #include "arrow/buffer.h"
+ #include "arrow/extension_type.h"
+ #include "arrow/io/memory.h"
+@@ -32,8 +33,10 @@
+ #include "arrow/table.h"
+ #include "arrow/type.h"
+ #include "arrow/util/async_generator.h"
++#include "arrow/util/bit_run_reader.h"
+ #include "arrow/util/bit_util.h"
+ #include "arrow/util/future.h"
++#include "arrow/util/int_util_overflow.h"
+ #include "arrow/util/iterator.h"
+ #include "arrow/util/logging.h"
+ #include "arrow/util/parallel.h"
+@@ -642,8 +645,10 @@ class ListReader : public ColumnReaderImpl {
+ 
+   const std::shared_ptr<Field> field() override { return field_; }
+ 
+- private:
++ protected:
+   std::shared_ptr<ReaderContext> ctx_;
++
++ private:
+   std::shared_ptr<Field> field_;
+   ::parquet::internal::LevelInfo level_info_;
+   std::unique_ptr<ColumnReaderImpl> item_reader_;
+@@ -659,15 +664,102 @@ class PARQUET_NO_EXPORT FixedSizeListReader : public ListReader<int32_t> {
+   ::arrow::Result<std::shared_ptr<ChunkedArray>> AssembleArray(
+       std::shared_ptr<ArrayData> data) final {
+     DCHECK_EQ(data->buffers.size(), 2);
++    DCHECK_EQ(data->child_data.size(), 1);
++    DCHECK_NE(data->buffers[1], nullptr);
+     DCHECK_EQ(field()->type()->id(), ::arrow::Type::FIXED_SIZE_LIST);
++    if (data->offset != 0) {
++      return Status::Invalid(
++          "Expected zero offset for fixed-size list array, got offset=", data->offset);
++    }
+     const auto& type = checked_cast<::arrow::FixedSizeListType&>(*field()->type());
+-    const int32_t* offsets = reinterpret_cast<const int32_t*>(data->buffers[1]->data());
+-    for (int x = 1; x <= data->length; x++) {
+-      int32_t size = offsets[x] - offsets[x - 1];
+-      if (size != type.list_size()) {
+-        return Status::Invalid("Expected all lists to be of size=", type.list_size(),
+-                               " but index ", x, " had size=", size);
++    const int32_t list_size = type.list_size();
++    if (list_size < 0) {
++      return Status::Invalid("Expected non-negative list_size for fixed-size list, got ",
++                             list_size);
++    }
++    int64_t total_child_length = 0;
++    if (::arrow::internal::MultiplyWithOverflow(
++            data->length, static_cast<int64_t>(list_size), &total_child_length)) {
++      return Status::CapacityError("Fixed-size list child array length overflow: length=",
++                                   data->length, ", list_size=", list_size);
++    }
++    const auto* offsets = reinterpret_cast<const int32_t*>(data->buffers[1]->data());
++    auto validate_offsets = [&](int64_t start, int64_t length,
++                                bool has_elements) -> Status {
++      const int64_t expected_size = has_elements ? list_size : 0;
++      for (int64_t x = start; x < start + length; ++x) {
++        const int64_t size =
++            static_cast<int64_t>(offsets[x + 1]) - static_cast<int64_t>(offsets[x]);
++        if (size != expected_size) {
++          if (has_elements) {
++            return Status::Invalid("Expected all lists to be of size=", list_size,
++                                   " but index ", x + 1, " had size=", size);
++          }
++          return Status::Invalid("Expected null fixed-size list at index ", x + 1,
++                                 " to have no child values but had size=", size);
++        }
+       }
++      return Status::OK();
++    };
++    if (data->length > 0 && data->GetNullCount() != 0) {
++      if (data->buffers[0] == nullptr) {
++        return Status::Invalid("Expected non-null validity bitmap when null_count=",
++                               data->GetNullCount());
++      }
++      // Rebuild the child array run-by-run so null fixed-size list slots still
++      // contribute list_size child values in the final layout.
++      ::arrow::ArrayVector child_arrays;
++
++      auto visit_run = [&](int64_t start, int64_t length, bool has_elements) -> Status {
++        RETURN_NOT_OK(validate_offsets(start, length, has_elements));
++
++        const int64_t child_length = length * static_cast<int64_t>(list_size);
++        // Valid runs reuse the decoded child slice; null runs materialize null
++        // children to preserve the fixed-size list shape.
++        if (!has_elements) {
++          ARROW_ASSIGN_OR_RAISE(
++              auto null_array,
++              ::arrow::MakeArrayOfNull(type.value_type(), child_length, ctx_->pool));
++          child_arrays.push_back(std::move(null_array));
++          return Status::OK();
++        }
++        ARROW_ASSIGN_OR_RAISE(
++            auto child_slice,
++            data->child_data[0]->SliceSafe(offsets[start], child_length));
++        child_arrays.push_back(::arrow::MakeArray(std::move(child_slice)));
++        return Status::OK();
++      };
++
++      ::arrow::internal::BitRunReader bit_run_reader(
++          data->buffers[0]->data(), data->offset, data->length);
++      int64_t start = 0;
++      while (true) {
++        const auto run = bit_run_reader.NextRun();
++        if (run.length == 0) {
++          break;
++        }
++        RETURN_NOT_OK(visit_run(start, run.length, run.set));
++        start += run.length;
++      }
++      DCHECK_EQ(start, data->length);
++      DCHECK(!child_arrays.empty());
++
++      if (child_arrays.size() == 1) {
++        data->child_data[0] = child_arrays[0]->data();
++      } else {
++        // TODO(GH-50271): Build one padded child array directly instead of creating
++        // one temporary Array/ArrayData per validity run and concatenating them.
++        ARROW_ASSIGN_OR_RAISE(auto child_array_with_padding,
++                              ::arrow::Concatenate(child_arrays, ctx_->pool));
++        data->child_data[0] = child_array_with_padding->data();
++      }
++    } else {
++      RETURN_NOT_OK(validate_offsets(/*start=*/0, data->length, /*has_elements=*/true));
++    }
++    if (data->child_data[0]->length < total_child_length) {
++      return Status::Invalid("Fixed-size list child array length (",
++                             data->child_data[0]->length, ") is less than expected (",
++                             total_child_length, ")");
+     }
+     data->buffers.resize(1);
+     std::shared_ptr<Array> result = ::arrow::MakeArray(data);
