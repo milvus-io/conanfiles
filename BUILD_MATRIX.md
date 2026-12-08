@@ -318,7 +318,7 @@ Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fi
 | rapidjson/cci.20230929 | `rapidjson/cci.20230929#0a3982e5f4fa453a9b9cd0dd5b1dcb3a` |
 | re2/20230301-milvus-regex1 | `re2/20230301-milvus-regex1@milvus/dev#836c4df4da0690eb2122225b136b04b2` |
 | roaring/3.0.0 | `roaring/3.0.0#25a703f80eda0764a31ef939229e202d` |
-| rocksdb/6.29.5 | `rocksdb/6.29.5@milvus/dev#67b8ae76ad7be5f779082f67416f89bf` |
+| rocksdb/6.29.5 | `rocksdb/6.29.5@milvus/dev#c0f76d7bafd329c33af244b7df40ecb9` |
 | s2n/1.6.0 | `s2n/1.6.0#4fa3b751b92e126a55e45dce723f0384` |
 | snappy/1.2.1 | `snappy/1.2.1#b940695c64ccbff63c1aabd4b1eee3f3` |
 | thrift/0.17.0 | `thrift/0.17.0@milvus/dev#100084a100ac32ea9d1a8800cda1d913` |
