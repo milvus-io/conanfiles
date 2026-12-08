@@ -262,7 +262,7 @@ Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fi
 | Recipe / version | Pin revision |
 |-|-|
 | abseil/20250127.0 | `abseil/20250127.0#481edcc75deb0efb16500f511f0f0a1c` |
-| arrow/17.0.0 | `arrow/17.0.0@milvus/dev#8645bdc4b39060ce9508b4ab80eb4e1d` |
+| arrow/17.0.0 | `arrow/17.0.0@milvus/dev#468ab7fc880f40c4a57ad7d5dad80729` |
 | autoconf/2.71 | `autoconf/2.71#58f58e47e7bba50239f3108951bee5f6` |
 | automake/1.16.5 | `automake/1.16.5#186273e797f4da81ba72e03555e0ca15` |
 | aws-sdk-cpp/1.11.842 | `aws-sdk-cpp/1.11.842@milvus/dev#1cae1f8e6ea5904a8f6fdb39a1d2b958` |
