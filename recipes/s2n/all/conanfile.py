@@ -53,6 +53,10 @@ class S2nConan(ConanFile):
         tc.variables["BUILD_TESTING"] = False
         tc.variables["UNSAFE_TREAT_WARNINGS_AS_ERRORS"] = False
         tc.variables["SEARCH_LIBCRYPTO"] = False # see CMakeLists wrapper
+        # CMakeDeps links OpenSSL through a configuration-specific interface.
+        # Use that configuration in try_compile so the probes link libcrypto.
+        tc.variables["CMAKE_TRY_COMPILE_CONFIGURATION"] = str(self.settings.build_type)
+        tc.variables["S2N_ENFORCE_PROPER_LIBCRYPTO_FEATURE_PROBE"] = True
         tc.generate()
         deps = CMakeDeps(self)
         deps.generate()
