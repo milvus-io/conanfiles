@@ -62,7 +62,7 @@ jobs:
           JFROG_PASSWORD2: ${{ secrets.JFROG_PASSWORD2 }}
         run: |
           conan remote add default-conan-local2 https://milvus01.jfrog.io/artifactory/api/conan/default-conan-local2 || true
-          conan remote login default-conan-local2 "$JFROG_USERNAME2" -p "$JFROG_PASSWORD2"
+          conan remote login default-conan-local2 "$JFROG_USERNAME2" -p "$JFROG_PASSWORD2" || true
 
       - name: Detect recipe versions to publish
         id: detect

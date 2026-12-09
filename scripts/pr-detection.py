@@ -198,19 +198,67 @@ def _latest_timestamp(package, version, channel):
     return None
 
 
-def remote_channel_for_version(package, version):
-    """Decide the channel to publish for a given package/version by checking which
-    variant (milvus/dev or no channel) of the same version was published most
-    recently on the remote. Returns 'milvus/dev' or ''."""
+def _remote_revisions(package, version, channel):
+    """Set of revision hashes published on the remote for pkg/version (optionally @user/channel)."""
+    if channel:
+        pattern = f"{package}/{version}@{channel}#*"
+    else:
+        pattern = f"{package}/{version}#*"
+    data = _conan_list_json(pattern)
+    if not data:
+        return set()
+    for ref, info in (data.get(REMOTE) or {}).items():
+        if ref == "error" or not isinstance(info, dict):
+            continue
+        revisions = info.get("revisions") or {}
+        return set(revisions.keys())
+    return set()
+
+
+def current_recipe_rev(package, version, conanfile):
+    """Export the current recipe locally and return its recipe revision (RREV)."""
+    if not shutil.which("conan"):
+        return None
+    recipe = Path("recipes", package, conanfile)
+    if not recipe.is_file():
+        return None
+    try:
+        result = subprocess.run(
+            ["conan", "export", str(recipe), f"--name={package}", f"--version={version}"],
+            text=True,
+            capture_output=True,
+            timeout=120,
+        )
+        match = re.search(
+            rf"{re.escape(package)}/{re.escape(version)}#([0-9a-f]{{32}})",
+            result.stdout + result.stderr,
+        )
+        return match.group(1) if match else None
+    except Exception:
+        return None
+
+
+def remote_channel_for_version(package, version, conanfile=None):
+    """Decide the channel to publish for a given package/version.
+
+    Prefers the variant whose published revisions include the recipe revision of
+    the current recipe content (so e.g. a reverted no-channel m4/1.4.19 is not
+    mis-detected as @milvus/dev because an older channeled upload is still on the
+    remote). Falls back to the highest published version's channel when the
+    recipe revision cannot be determined or matched.
+    """
+    rev = current_recipe_rev(package, version, conanfile) if conanfile else None
+    if rev:
+        if rev in _remote_revisions(package, version, "milvus/dev"):
+            return "milvus/dev"
+        if rev in _remote_revisions(package, version, ""):
+            return ""
     t_milvus = _latest_timestamp(package, version, "milvus/dev")
     t_nochan = _latest_timestamp(package, version, "")
     if t_milvus is not None and (t_nochan is None or t_milvus >= t_nochan):
         return "milvus/dev"
     if t_nochan is not None:
         return ""
-    # Target version is not yet published: mirror the channel convention of the
-    # package's highest published version (avoids re-introducing channel-variant
-    # conflicts for new versions of no-channel base packages).
     return remote_channel_for_highest(package)
 
 
@@ -271,7 +319,7 @@ def add_target(package, version, reason, channel_mode="version"):
     if channel_mode == "highest":
         channel = remote_channel_for_highest(package)
     else:
-        channel = remote_channel_for_version(package, version)
+        channel = remote_channel_for_version(package, version, conanfile)
 
     target_keys.add(key)
     covered_folders.add((package, folder))
