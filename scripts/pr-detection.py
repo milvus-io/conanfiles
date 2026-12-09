@@ -153,7 +153,11 @@ def _conan_list_json(pattern):
 
 
 def remote_versions(package):
-    """Return dict {version: {'@milvus/dev': bool, 'no_channel': bool}} published on the remote."""
+    """Return dict {version: {'@milvus/dev': bool, 'no_channel': bool}} published on the remote.
+
+    Only versions present in the package's config.yml are considered, so stale
+    or conancenter-derived refs do not drive the channel decision.
+    """
     out = {}
     data = _conan_list_json(f"{package}/*")
     if not data:
@@ -161,21 +165,20 @@ def remote_versions(package):
     for ref, info in (data.get(REMOTE) or {}).items():
         if ref == "error" or not isinstance(info, dict):
             continue
-        match = re.fullmatch(r"([^/@]+)/([^@#]+)@([^/]+)/([^#]+)", ref)
-        if match:
-            pkg, version, user, channel = match.groups()
-            if pkg != package or user != "milvus":
-                continue
-            entry = out.setdefault(version, {"@milvus/dev": False, "no_channel": False})
-            entry["@milvus/dev"] = True
-            continue
         if ref.startswith(f"{package}/"):
             version = ref[len(package) + 1:]
+            if "@" in version:
+                version, channel = version.split("@", 1)
+                if channel != "milvus/dev":
+                    continue
             if version not in versions_for(package):
                 # skip versions not in config.yml (e.g. conancenter-derived)
                 continue
             entry = out.setdefault(version, {"@milvus/dev": False, "no_channel": False})
-            entry["no_channel"] = True
+            if channel == "milvus/dev":
+                entry["@milvus/dev"] = True
+            else:
+                entry["no_channel"] = True
     return out
 
 
@@ -238,39 +241,55 @@ def current_recipe_rev(package, version, conanfile):
         return None
 
 
-def remote_channel_for_version(package, version, conanfile=None):
+def remote_channel_for_version(package, version, conanfile=None, allow_highest_fallback=True):
     """Decide the channel to publish for a given package/version.
 
-    Prefers the variant whose published revisions include the recipe revision of
-    the current recipe content (so e.g. a reverted no-channel m4/1.4.19 is not
-    mis-detected as @milvus/dev because an older channeled upload is still on the
-    remote). Falls back to the highest published version's channel when the
-    recipe revision cannot be determined or matched.
+    Strategy, in order:
+    1. If the current recipe revision (RREV) matches the no-channel variant on
+       the remote, use no-channel. RREV is channel-independent, so when the same
+       content was published both ways (post-#319 m4 case) we prefer no-channel
+       to avoid re-creating the channel-variant conflict.
+    2. Else if the RREV matches the @milvus/dev variant, use @milvus/dev.
+    3. Else compare upload timestamps of the two variants (newer wins); when
+       only one variant exists, mirror it.
+    4. If neither variant has a timestamp, fall back to the package's highest
+       published (config-yml-filtered) version's channel, with a bounded
+       recursion (no further fallback).
     """
     rev = current_recipe_rev(package, version, conanfile) if conanfile else None
     if rev:
-        if rev in _remote_revisions(package, version, "milvus/dev"):
-            return "milvus/dev"
-        if rev in _remote_revisions(package, version, ""):
+        has_milvus = rev in _remote_revisions(package, version, "milvus/dev")
+        has_nochan = rev in _remote_revisions(package, version, "")
+        if has_nochan:
             return ""
+        if has_milvus:
+            return "milvus/dev"
     t_milvus = _latest_timestamp(package, version, "milvus/dev")
     t_nochan = _latest_timestamp(package, version, "")
-    if t_milvus is not None and (t_nochan is None or t_milvus >= t_nochan):
+    if t_milvus is None and t_nochan is None:
+        if allow_highest_fallback:
+            return remote_channel_for_highest(package)
         return "milvus/dev"
-    if t_nochan is not None:
+    if t_milvus is None:
         return ""
-    return remote_channel_for_highest(package)
+    if t_nochan is None:
+        return "milvus/dev"
+    return "milvus/dev" if t_milvus >= t_nochan else ""
 
 
 def remote_channel_for_highest(package):
-    """Decide the channel to publish by checking which variant of the highest
-    version already published on the remote was published most recently.
-    Returns 'milvus/dev' or ''."""
+    """Decide the channel to publish for a conanfile.py (folder) change by
+    checking the highest version of the package already published on the remote
+    (filtered to versions present in config.yml). The recursion into
+    remote_channel_for_version is bounded: it disables the highest-fallback, so
+    a highest version that has neither a no-channel nor an @milvus/dev revision
+    yields 'milvus/dev' instead of recursing forever.
+    """
     versions = remote_versions(package)
     if not versions:
         return "milvus/dev"
     highest = max(versions.keys(), key=version_sort_key)
-    return remote_channel_for_version(package, highest)
+    return remote_channel_for_version(package, highest, allow_highest_fallback=False)
 
 
 def get_changed_configs():
