@@ -35,13 +35,13 @@ class AutoconfConan(ConanFile):
         basic_layout(self, src_folder="src")
 
     def requirements(self):
-        self.requires("m4/1.4.19@milvus/dev") # Needed at runtime by downstream clients as well
+        self.requires("m4/1.4.19") # Needed at runtime by downstream clients as well
 
     def package_id(self):
         self.info.clear()
 
     def build_requirements(self):
-        self.tool_requires("m4/1.4.19@milvus/dev")
+        self.tool_requires("m4/1.4.19")
         if self._settings_build.os == "Windows":
             self.win_bash = True
             if not self.conf.get("tools.microsoft.bash:path", check_type=str):
