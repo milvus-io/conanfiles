@@ -84,7 +84,7 @@ jobs:
           TARGETS_FILE: ${{ runner.temp }}/recipe-targets.tsv
           CPPSTD: ${{ steps.cppstd.outputs.cppstd }}
         run: |
-          while IFS=$'\t' read -r package version conanfile; do
+          while IFS=$'\t' read -r package version conanfile channel; do
             echo "=============================================="
             echo "Verifying ${package}/${version} with C++${CPPSTD}"
             echo "=============================================="

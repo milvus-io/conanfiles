@@ -208,7 +208,10 @@ def remote_channel_for_version(package, version):
         return "milvus/dev"
     if t_nochan is not None:
         return ""
-    return "milvus/dev"  # not yet published; default to @milvus/dev
+    # Target version is not yet published: mirror the channel convention of the
+    # package's highest published version (avoids re-introducing channel-variant
+    # conflicts for new versions of no-channel base packages).
+    return remote_channel_for_highest(package)
 
 
 def remote_channel_for_highest(package):
