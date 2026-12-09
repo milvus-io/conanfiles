@@ -68,7 +68,7 @@ class LibtoolConan(ConanFile):
     def build_requirements(self):
         if self._has_dual_profiles:
             self.tool_requires("automake/<host_version>")
-            self.tool_requires("m4/1.4.19@milvus/dev")    # Needed by configure
+            self.tool_requires("m4/1.4.19")    # Needed by configure
 
         self.tool_requires("gnu-config/cci.20210814")
         if self._settings_build.os == "Windows":
