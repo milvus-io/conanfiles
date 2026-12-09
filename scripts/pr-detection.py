@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
+import json
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -130,6 +132,96 @@ def pr_number_reason(path):
     return f"changed {path}"
 
 
+REMOTE = "default-conan-local2"
+
+
+def _conan_list_json(pattern):
+    if not shutil.which("conan"):
+        return None
+    try:
+        result = subprocess.run(
+            ["conan", "list", pattern, "-r", REMOTE, "--format=json"],
+            text=True,
+            capture_output=True,
+            timeout=120,
+        )
+        if result.returncode != 0:
+            return None
+        return json.loads(result.stdout or "{}")
+    except Exception:
+        return None
+
+
+def remote_versions(package):
+    """Return dict {version: {'@milvus/dev': bool, 'no_channel': bool}} published on the remote."""
+    out = {}
+    data = _conan_list_json(f"{package}/*")
+    if not data:
+        return out
+    for ref, info in (data.get(REMOTE) or {}).items():
+        if ref == "error" or not isinstance(info, dict):
+            continue
+        match = re.fullmatch(r"([^/@]+)/([^@#]+)@([^/]+)/([^#]+)", ref)
+        if match:
+            pkg, version, user, channel = match.groups()
+            if pkg != package or user != "milvus":
+                continue
+            entry = out.setdefault(version, {"@milvus/dev": False, "no_channel": False})
+            entry["@milvus/dev"] = True
+            continue
+        if ref.startswith(f"{package}/"):
+            version = ref[len(package) + 1:]
+            if version not in versions_for(package):
+                # skip versions not in config.yml (e.g. conancenter-derived)
+                continue
+            entry = out.setdefault(version, {"@milvus/dev": False, "no_channel": False})
+            entry["no_channel"] = True
+    return out
+
+
+def _latest_timestamp(package, version, channel):
+    """Latest revision timestamp for a published pkg/version (optionally @user/channel)."""
+    if channel:
+        pattern = f"{package}/{version}@{channel}#*"
+    else:
+        pattern = f"{package}/{version}#*"
+    data = _conan_list_json(pattern)
+    if not data:
+        return None
+    for ref, info in (data.get(REMOTE) or {}).items():
+        if ref == "error" or not isinstance(info, dict):
+            continue
+        revisions = info.get("revisions") or {}
+        stamps = [r.get("timestamp") for r in revisions.values() if r.get("timestamp")]
+        if stamps:
+            return max(stamps)
+    return None
+
+
+def remote_channel_for_version(package, version):
+    """Decide the channel to publish for a given package/version by checking which
+    variant (milvus/dev or no channel) of the same version was published most
+    recently on the remote. Returns 'milvus/dev' or ''."""
+    t_milvus = _latest_timestamp(package, version, "milvus/dev")
+    t_nochan = _latest_timestamp(package, version, "")
+    if t_milvus is not None and (t_nochan is None or t_milvus >= t_nochan):
+        return "milvus/dev"
+    if t_nochan is not None:
+        return ""
+    return "milvus/dev"  # not yet published; default to @milvus/dev
+
+
+def remote_channel_for_highest(package):
+    """Decide the channel to publish by checking which variant of the highest
+    version already published on the remote was published most recently.
+    Returns 'milvus/dev' or ''."""
+    versions = remote_versions(package)
+    if not versions:
+        return "milvus/dev"
+    highest = max(versions.keys(), key=version_sort_key)
+    return remote_channel_for_version(package, highest)
+
+
 def get_changed_configs():
     configs = changed_config_files()
     if configs is not None:
@@ -158,7 +250,7 @@ target_keys = set()
 covered_folders = set()
 
 
-def add_target(package, version, reason):
+def add_target(package, version, reason, channel_mode="version"):
     versions = versions_for(package)
     info = versions.get(version)
     if info is None:
@@ -173,10 +265,15 @@ def add_target(package, version, reason):
     if key in target_keys:
         return
 
+    if channel_mode == "highest":
+        channel = remote_channel_for_highest(package)
+    else:
+        channel = remote_channel_for_version(package, version)
+
     target_keys.add(key)
     covered_folders.add((package, folder))
-    targets.append(key)
-    print(f"Selected {package}/{version} ({conanfile}): {reason}")
+    targets.append((package, version, conanfile, channel))
+    print(f"Selected {package}/{version} ({conanfile}): {reason} -> channel={channel or '(no channel)'}")
 
 
 def pick_version_for_folder(package, folder):
@@ -217,11 +314,11 @@ def detect_config_changes(changed_configs):
         new_versions = versions_for(package)
 
         for version in sorted(new_versions.keys() - old_versions.keys(), key=version_sort_key):
-            add_target(package, version, "new version in config.yml")
+            add_target(package, version, "new version in config.yml", channel_mode="version")
 
         for version, info in sorted(new_versions.items(), key=lambda item: version_sort_key(item[0])):
             if version in old_versions and old_versions[version] != info:
-                add_target(package, version, "changed version mapping in config.yml")
+                add_target(package, version, "changed version mapping in config.yml", channel_mode="version")
 
 
 def detect_recipe_file_changes(changed_recipe_files):
@@ -244,7 +341,7 @@ def detect_recipe_file_changes(changed_recipe_files):
         if path.name == "conandata.yml":
             for version in sorted(changed_conandata_versions(changed_path), key=version_sort_key):
                 if version in versions_for(package):
-                    add_target(package, version, pr_number_reason(changed_path))
+                    add_target(package, version, pr_number_reason(changed_path), channel_mode="version")
             continue
 
         if folder_key not in seen_affected_folders:
@@ -255,7 +352,7 @@ def detect_recipe_file_changes(changed_recipe_files):
         if (package, folder) in covered_folders:
             continue
         version = pick_version_for_folder(package, folder)
-        add_target(package, version, pr_number_reason(changed_path))
+        add_target(package, version, pr_number_reason(changed_path), channel_mode="highest")
 
 
 def write_outputs():
@@ -270,8 +367,9 @@ def write_outputs():
 
     if targets:
         print("Detected recipe versions to build:")
-        for package, version, conanfile in targets:
-            print(f"  - {package}/{version} ({conanfile})")
+        for package, version, conanfile, channel in targets:
+            suffix = f"@{channel}" if channel else ""
+            print(f"  - {package}/{version}{suffix} ({conanfile})")
     else:
         print("No recipe versions were selected for this PR.")
 
