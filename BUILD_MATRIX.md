@@ -263,13 +263,13 @@ Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fi
 |-|-|
 | abseil/20250127.0 | `abseil/20250127.0#481edcc75deb0efb16500f511f0f0a1c` |
 | arrow/17.0.0 | `arrow/17.0.0@milvus/dev#468ab7fc880f40c4a57ad7d5dad80729` |
-| autoconf/2.71 | `autoconf/2.71#58f58e47e7bba50239f3108951bee5f6` |
+| autoconf/2.71 | `autoconf/2.71#6c3b48d2c1c31c7fa4511dc48b1c42f8` |
 | automake/1.16.5 | `automake/1.16.5#186273e797f4da81ba72e03555e0ca15` |
 | aws-sdk-cpp/1.11.842 | `aws-sdk-cpp/1.11.842@milvus/dev#1cae1f8e6ea5904a8f6fdb39a1d2b958` |
 | aws-sdk-cpp/1.11.921 | `aws-sdk-cpp/1.11.921@milvus/dev#1cae1f8e6ea5904a8f6fdb39a1d2b958` |
 | azure-sdk-for-cpp/1.16.4 | `azure-sdk-for-cpp/1.16.4@milvus/dev#f59f3561b92b3ca583202d6d93faa932` |
 | benchmark/1.9.5 | `benchmark/1.9.5@milvus/dev#91c246a70f4a452b7f1fce9842b966d8` |
-| bison/3.8.2 | `bison/3.8.2@milvus/dev#5af181c2d18ebb980336f54fbae02763` |
+| bison/3.8.2 | `bison/3.8.2#b92534d639d217e078d1e8fe1d2eb2af` |
 | boost/1.83.0 | `boost/1.83.0@milvus/dev#b28dcffaf033d2578693838cde973f64` |
 | bzip2/1.0.8 | `bzip2/1.0.8#0c0731453f65a5aa30154e3404392471` |
 | c-ares/1.19.1 | `c-ares/1.19.1#e99c66762c85d0a7867545ad14dabfcc` |
@@ -278,7 +278,7 @@ Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fi
 | crc32c/1.1.2 | `crc32c/1.1.2#e907741ef3bbd6b14d75133d23cf9ce2` |
 | cyrus-sasl/2.1.27 | `cyrus-sasl/2.1.27@milvus/dev#3ba932e155cd4bd63b7f5350bc80e6f7` |
 | double-conversion/3.3.0 | `double-conversion/3.3.0#640e35791a4bac95b0545e2f54b7aceb` |
-| flex/2.6.4 | `flex/2.6.4@milvus/dev#b27b9ed22c7113c8ce934f9b81a20f1f` |
+| flex/2.6.4 | `flex/2.6.4#0172887a258fd3fc1e2e1178307d7067` |
 | fmt/11.2.0 | `fmt/11.2.0@milvus/dev#9e6db8ce0c09fbec6b24e461cf520c53` |
 | fmt/12.1.0 | `fmt/12.1.0#548beb18c876b588b0a70c22e70dc8ad` |
 | folly/2026.04.20.00 | `folly/2026.04.20.00@milvus/dev#7af84eb7ee82c6db7a4d659999b8f586` |
@@ -299,12 +299,12 @@ Recipe revision (32-hex) of each recipe on `master` after the compiler-compat fi
 | libiberty/9.1.0 | `libiberty/9.1.0#7aeb922b4c3dcd3fe4936783fff4b2fc` |
 | librdkafka/2.6.1 | `librdkafka/2.6.1@milvus/dev#6c379d3b319098735c5860c7b85470e5` |
 | libsodium/1.0.19 | `libsodium/1.0.19@milvus/dev#162fb54a6fe40b309e6f0028a40ad197` |
-| libtool/2.4.7 | `libtool/2.4.7#0a6e6e367fa903c02ae9a09b5f94b062` |
+| libtool/2.4.7 | `libtool/2.4.7#e8eed7a9e2e28502a8a556aab51a8efe` |
 | libunwind/1.8.1 | `libunwind/1.8.1#748a981ace010b80163a08867b732e71` |
 | liburing/2.8 | `N/A (ConanCenter source)` |
 | lz4/1.10.0 | `lz4/1.10.0#f4836e8d9bc5064ae6577f9c44b34e14` |
 | lz4/1.9.4 | `lz4/1.9.4#7f0b5851453198536c14354ee30ca9ae` |
-| m4/1.4.19 | `m4/1.4.19@milvus/dev#f6e6dfe36c04a324baea703fd567d361` |
+| m4/1.4.19 | `m4/1.4.19#f6e6dfe36c04a324baea703fd567d361` |
 | marisa/0.2.6 | `marisa/0.2.6#a1352b20c0c6c48fee4968584ffef631` |
 | meson/1.2.2 | `meson/1.2.2#30894a4d81d4c7fbf0f0e6cc8acee4b0` |
 | metis/5.2.1 | `N/A (ConanCenter source)` |
