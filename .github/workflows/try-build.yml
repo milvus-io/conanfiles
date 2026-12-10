@@ -63,8 +63,6 @@ jobs:
   try-build:
     name: try build (${{ github.event.inputs.runner }})
     runs-on: ${{ github.event.inputs.runner }}
-    env:
-      CONAN_HOME: ${{ startsWith(github.event.inputs.runner, 'macos-') && '/Users/runner/work/_temp/conan2' || '/home/runner/work/_temp/conan2' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -282,13 +280,10 @@ jobs:
           echo "compiler_version=$COMPILER_VERSION" >> "$GITHUB_OUTPUT"
           echo "libcxx=$LIBCXX" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Conan packages (compiler-specific)
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.CONAN_HOME }}/p
-          key: try-build-${{ github.event.inputs.runner }}-${{ github.event.inputs.compiler }}-cppstd-${{ steps.cppstd.outputs.cppstd }}-${{ hashFiles('recipes/**/conanfile.py', 'recipes/**/conandata.yml', 'recipes/**/config.yml', 'scripts/build-and-push.sh', '.github/workflows/try-build.yml') }}
-          restore-keys: |
-            try-build-${{ github.event.inputs.runner }}-${{ github.event.inputs.compiler }}-cppstd-${{ steps.cppstd.outputs.cppstd }}-
+      # Intentionally no actions/cache here: try-build must be a cold build.
+      # Restoring the Conan cache makes `conan install --build=missing` report
+      # "Already installed" and skip compilation, turning a matrix cell into a
+      # false "passed" without ever compiling the recipe in this environment.
 
       - name: Try build
         env:
@@ -315,7 +310,12 @@ jobs:
             if [ -n "$INPUT_EXTRA_OPTIONS" ]; then
               EXTRA+=($INPUT_EXTRA_OPTIONS)
             fi
-            conan install --requires="$INPUT_PACKAGE/$INPUT_VERSION" --build=missing "${SETTINGS[@]}" -c tools.build:jobs=6 "${EXTRA[@]}"
+            # Always compile the target from source (--build=<ref>) so a
+            # prebuilt binary from a remote cannot mask a missing source build;
+            # --build=missing still compiles any dependency without a binary.
+            conan install --requires="$INPUT_PACKAGE/$INPUT_VERSION" \
+              --build="$INPUT_PACKAGE/$INPUT_VERSION" --build=missing \
+              "${SETTINGS[@]}" -c tools.build:jobs=6 "${EXTRA[@]}"
             exit $?
           fi
           # Hardcoded milvus/ci channel (never published) so `conan create` always
