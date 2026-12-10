@@ -84,12 +84,15 @@ jobs:
           TARGETS_FILE: ${{ runner.temp }}/recipe-targets.tsv
           CPPSTD: ${{ steps.cppstd.outputs.cppstd }}
         run: |
-          while IFS=$'\t' read -r package version conanfile; do
+          while IFS=$'\t' read -r package version conanfile channel; do
             echo "=============================================="
             echo "Verifying ${package}/${version} with C++${CPPSTD}"
             echo "=============================================="
 
             ARGS=("$package" "$version" --conanfile "$conanfile" --settings-mode runner-default --repository testing --no-upload)
+            if [ -n "$channel" ]; then
+              ARGS+=(--user-channel "$channel")
+            fi
             ARGS+=(--extra-options "-s compiler.cppstd=${CPPSTD} -s:b compiler.cppstd=${CPPSTD}")
 
             ./scripts/build-and-push.sh "${ARGS[@]}"
