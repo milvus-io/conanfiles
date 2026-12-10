@@ -90,6 +90,9 @@ jobs:
             echo "=============================================="
 
             ARGS=("$package" "$version" --conanfile "$conanfile" --settings-mode runner-default --repository testing --no-upload)
+            if [ -n "$channel" ]; then
+              ARGS+=(--user-channel "$channel")
+            fi
             ARGS+=(--extra-options "-s compiler.cppstd=${CPPSTD} -s:b compiler.cppstd=${CPPSTD}")
 
             ./scripts/build-and-push.sh "${ARGS[@]}"
