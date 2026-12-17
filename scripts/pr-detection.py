@@ -307,12 +307,36 @@ def get_changed_recipe_files():
 
 
 config_cache = {}
+VARIANT_NAME = r"[a-z0-9][a-z0-9_.+-]*"
+
+
+def config_for(package):
+    if package not in config_cache:
+        path = Path("recipes", package, "config.yml")
+        config = load_yaml(path)
+        for folder, info in (config.get("variants") or {}).items():
+            if not isinstance(folder, str) or not re.fullmatch(VARIANT_NAME, folder) or not isinstance(info, dict):
+                raise SystemExit(f"{path}: invalid variant {folder!r}")
+            # Ordinary recipe folders are exported both unqualified and under @milvus/dev.
+            if any(version_folder(v) == folder for v in (config.get("versions") or {}).values()):
+                raise SystemExit(f"{path}: variant {folder!r} needs a separate folder")
+            channel = info.get("user_channel")
+            if (
+                not isinstance(channel, str)
+                or not re.fullmatch(f"{VARIANT_NAME}/{VARIANT_NAME}", channel)
+                or channel == "milvus/dev"
+            ):
+                raise SystemExit(f"{path}: invalid variant user_channel {channel!r}")
+        config_cache[package] = config
+    return config_cache[package]
 
 
 def versions_for(package):
-    if package not in config_cache:
-        config_cache[package] = (load_yaml(Path("recipes", package, "config.yml")).get("versions") or {})
-    return config_cache[package]
+    return config_for(package).get("versions") or {}
+
+
+def variants_for(package):
+    return config_for(package).get("variants") or {}
 
 
 targets = []
@@ -320,13 +344,13 @@ target_keys = set()
 covered_folders = set()
 
 
-def add_target(package, version, reason, channel_mode="version"):
+def add_target(package, version, reason, channel_mode="version", *, variant=None):
     versions = versions_for(package)
     info = versions.get(version)
     if info is None:
         raise SystemExit(f"recipes/{package}/config.yml: version {version!r} is not present in the final config.yml")
 
-    folder = version_folder(info)
+    folder = variant if variant is not None else version_folder(info)
     conanfile = f"{folder}/conanfile.py"
     if not Path("recipes", package, conanfile).is_file():
         raise SystemExit(f"recipes/{package}/{conanfile} does not exist")
@@ -335,7 +359,9 @@ def add_target(package, version, reason, channel_mode="version"):
     if key in target_keys:
         return
 
-    if channel_mode == "highest":
+    if variant is not None:
+        channel = variants_for(package)[variant]["user_channel"]
+    elif channel_mode == "highest":
         channel = remote_channel_for_highest(package)
     else:
         channel = remote_channel_for_version(package, version, conanfile)
@@ -380,8 +406,13 @@ def detect_config_changes(changed_configs):
             continue
 
         package = parts[1]
-        old_versions = (load_yaml_at(BASE_SHA, config_path).get("versions") or {})
+        old_config = load_yaml_at(BASE_SHA, config_path)
+        old_versions = old_config.get("versions") or {}
         new_versions = versions_for(package)
+        old_variants = old_config.get("variants") or {}
+        for folder, info in variants_for(package).items():
+            if folder not in old_variants or old_variants[folder] != info:
+                add_target(package, info.get("version"), "changed variant in config.yml", variant=folder)
 
         for version in sorted(new_versions.keys() - old_versions.keys(), key=version_sort_key):
             add_target(package, version, "new version in config.yml", channel_mode="version")
@@ -406,6 +437,12 @@ def detect_recipe_file_changes(changed_recipe_files):
         folder_key = (package, folder)
 
         if path.name == "config.yml":
+            continue
+
+        # A variant's conandata may list the same version as the ordinary recipe.
+        variant = variants_for(package).get(folder)
+        if variant is not None:
+            add_target(package, variant.get("version"), pr_number_reason(changed_path), variant=folder)
             continue
 
         if path.name == "conandata.yml":

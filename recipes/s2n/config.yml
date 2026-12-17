@@ -1,3 +1,7 @@
+variants:
+  fips:
+    version: "1.7.13"
+    user_channel: "milvus/fips"
 versions:
   "1.7.13":
     folder: "all"
