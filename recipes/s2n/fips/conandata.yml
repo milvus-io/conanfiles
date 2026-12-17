@@ -1,0 +1,10 @@
+sources:
+  "1.7.13":
+    url: "https://github.com/aws/s2n-tls/archive/refs/tags/v1.7.13.tar.gz"
+    sha256: "bf60fe631eebb79ed9a0b9b553460a4017dd2547269292ce3e9e2ac61c97dea2"
+aws_lc:
+  "1.7.13":
+    # AWS-LC 4 static module, CMVP #5596, Security Policy section 11.1.
+    version: "4.0.0"
+    url: "https://codeload.github.com/aws/aws-lc/zip/1276fc7d9cd0f509000294e9657914c3a23e65d2"
+    sha256: "33b5443d2213bfca45071b300daeb45decf13e3b46f726890b48d6267968f049"
