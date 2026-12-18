@@ -22,5 +22,6 @@ class TestPackageConan(ConanFile):
 
     def test(self):
         if can_run(self):
-            bin_path = os.path.join(self.cpp.build.bindirs[0], "test_package")
-            self.run(bin_path, env="conanrun")
+            bin_dir = self.cpp.build.bindirs[0]
+            self.run(os.path.join(bin_dir, "test_package"), env="conanrun")
+            self.run(os.path.join(bin_dir, "test_package_threads"), env="conanrun")
