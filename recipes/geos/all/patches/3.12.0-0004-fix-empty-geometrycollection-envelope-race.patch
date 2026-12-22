@@ -1,0 +1,59 @@
+diff --git a/include/geos/geom/GeometryCollection.h b/include/geos/geom/GeometryCollection.h
+--- a/include/geos/geom/GeometryCollection.h
++++ b/include/geos/geom/GeometryCollection.h
+@@ -190,8 +190,9 @@ public:
+     std::unique_ptr<GeometryCollection> reverse() const { return std::unique_ptr<GeometryCollection>(reverseImpl()); }
+ 
+     const Envelope* getEnvelopeInternal() const override {
+-        if (envelope.isNull()) {
++        if (!envelopeInitialized) {
+             envelope = computeEnvelopeInternal();
++            envelopeInitialized = true;
+         }
+         return &envelope;
+     }
+@@ -237,10 +238,12 @@ protected:
+ 
+     std::vector<std::unique_ptr<Geometry>> geometries;
+     mutable Envelope envelope;
++    mutable bool envelopeInitialized;
+ 
+     Envelope computeEnvelopeInternal() const;
+ 
+     void geometryChangedAction() override {
+         envelope.setToNull();
++        envelopeInitialized = false;
+     }
+ 
+     int compareToSameClass(const Geometry* gc) const override;
+diff --git a/src/geom/GeometryCollection.cpp b/src/geom/GeometryCollection.cpp
+--- a/src/geom/GeometryCollection.cpp
++++ b/src/geom/GeometryCollection.cpp
+@@ -39,7 +39,8 @@ GeometryCollection::GeometryCollection(const GeometryCollection& gc)
+     :
+     Geometry(gc),
+     geometries(gc.geometries.size()),
+-    envelope(gc.envelope)
++    envelope(gc.envelope),
++    envelopeInitialized(gc.envelopeInitialized)
+ {
+     for(std::size_t i = 0; i < geometries.size(); ++i) {
+         geometries[i] = gc.geometries[i]->clone();
+@@ -51,6 +52,7 @@ GeometryCollection::operator=(const GeometryCollection& gc)
+ {
+     geometries.resize(gc.geometries.size());
+     envelope = gc.envelope;
++    envelopeInitialized = gc.envelopeInitialized;
+ 
+     for (std::size_t i = 0; i < geometries.size(); i++) {
+         geometries[i] = gc.geometries[i]->clone();
+@@ -62,7 +64,8 @@ GeometryCollection::operator=(const GeometryCollection& gc)
+ GeometryCollection::GeometryCollection(std::vector<std::unique_ptr<Geometry>> && newGeoms, const GeometryFactory& factory) :
+     Geometry(&factory),
+     geometries(std::move(newGeoms)),
+-    envelope(computeEnvelopeInternal()) {
++    envelope(computeEnvelopeInternal()),
++    envelopeInitialized(true) {
+ 
+     if (hasNullElements(&geometries)) {
+         throw util::IllegalArgumentException("geometries must not contain null elements\n");
